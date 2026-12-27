@@ -149,6 +149,7 @@ class BiliLiveUtility {
             document.getElementById("disclaimerModal").style.display = "flex"
         } else {
             this.checkLoginStatus()
+            this.checkUpdate()
         }
         document.getElementById("version").textContent = version
         document.getElementById("meta-version").textContent = version
@@ -159,6 +160,7 @@ class BiliLiveUtility {
         await fetch("/api/application/first_access")
         document.getElementById("disclaimerModal").style.display = "none"
         this.checkLoginStatus()
+        this.checkUpdate()
     }
 
     rejectDisclaimer() {
@@ -217,8 +219,6 @@ class BiliLiveUtility {
             const cookies = credentials.cookies || ""
             document.getElementById("roomId").value = roomId
             document.getElementById("cookies").value = cookies
-            // 检查更新
-            this.checkUpdate()
         } else {
             // 未登录，显示登录页面
             this.showLoginPage()
@@ -760,7 +760,11 @@ class BiliLiveUtility {
         try {
             const resp = await fetch(`/api/application/releases${prerelease ? "?prerelease=true" : ""}`)
             const result = await resp.json()
-            if (!result.success) return
+            if (!result.success) {
+                console.error("检查更新失败:", result.data && result.data.error)
+                this.showToast("检查更新失败", "error")
+                return
+            }
 
             const { has_update, current_version, version, url, body, published_at } = result.data
             if (!has_update) {
@@ -786,7 +790,7 @@ class BiliLiveUtility {
             document.getElementById("updateModal").classList.remove("hidden")
         } catch (e) {
             console.error("检查更新失败:", e)
-            if (showNoUpdate) this.showToast("检查更新失败", "error")
+            this.showToast("检查更新失败", "error")
         }
     }
 

@@ -1,8 +1,18 @@
+import sys
 import uvicorn
 import os
 import webview
 import threading
 import socket
+
+# Windows 下 stdout/stderr 默认按系统 locale（charmap）编码，遇到中文/表情等字符会抛
+# UnicodeEncodeError；统一改为 UTF-8 并对不可编码字符容错，避免打印日志影响业务逻辑。
+for _stream in (sys.stdout, sys.stderr):
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles

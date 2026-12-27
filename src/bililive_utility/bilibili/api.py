@@ -206,7 +206,6 @@ async def start_live(area) -> Dict[str, Any]:
     )
     resp.raise_for_status()
     start_resp = resp.json()
-    print(start_resp)
     if start_resp.get("code") == 0:
         return start_resp.get("data", {})
     elif start_resp.get("code") in (60024, 60043):
